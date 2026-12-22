@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8">
+<title>Simulatore protezione motore v12.1</title>
+<meta name="claude:search" content="Simulatore didattico di coordinamento protezioni per motore trifase: database motori 10-600 kW, relè LSI con S e I escludibili, grafico log-log tempo-corrente e verdetto automatico sui margini.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f5f7;--pn:#fff;--fg:#14212b;--mu:#5b6b78;--ln:#d5dce2;--gr:#e3e8ec;--ac:#0b6e99;--ok:#1d8a4e;--wa:#b87a00;--ko:#c62828}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10171d;--pn:#18222b;--fg:#e6edf2;--mu:#93a4b2;--ln:#2b3946;--gr:#223039;--ac:#4cc3f0;--ok:#4cc98a;--wa:#e8b04a;--ko:#ff7a72}}
+:root[data-theme="dark"]{--bg:#10171d;--pn:#18222b;--fg:#e6edf2;--mu:#93a4b2;--ln:#2b3946;--gr:#223039;--ac:#4cc3f0;--ok:#4cc98a;--wa:#e8b04a;--ko:#ff7a72}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+header{padding:14px 18px;border-bottom:1px solid var(--ln)}h1{margin:0;font-size:19px;font-weight:650}header p{margin:2px 0 0;color:var(--mu);font-size:13px}
+main{display:grid;grid-template-columns:604px minmax(0,1fr);gap:14px;padding:14px;max-width:1600px;margin:auto;align-items:start}main>div:first-child{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"m r" "g r";gap:14px;align-items:start}main>div:last-child{display:flex;flex-direction:column;gap:14px;min-width:0}.top{display:block}main section{margin:0}#sm{grid-area:m}#sr{grid-area:r}#sa{grid-area:g}
+@media(max-width:1100px){main{grid-template-columns:1fr}}@media(max-width:700px){main>div:first-child{grid-template-columns:1fr;grid-template-areas:"m" "g" "r"}}
+section{background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:12px 14px;margin-bottom:12px}
+h2{font-size:13px;margin:0 0 8px;font-weight:650;color:var(--ac)}
+.row{display:grid;grid-template-columns:1fr 92px;gap:6px;align-items:center;margin:4px 0}
+label{color:var(--mu);font-size:12.5px}
+input,select{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--ln);border-radius:4px;padding:4px 6px}
+input[type=checkbox]{width:auto}.sw{display:flex;gap:6px;align-items:center;margin:8px 0 2px;font-weight:600}
+.plot{overflow:hidden}canvas{width:100%;display:block}
+.lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mu);margin-top:6px}.lg i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.v{display:grid;grid-template-columns:76px 1fr;gap:4px 10px;margin:6px 0;align-items:start}
+.b{font-weight:700;font-size:12px;text-align:center;border-radius:3px;padding:2px 0;color:#fff}.b0{background:var(--ok)}.b1{background:var(--wa)}.b2{background:var(--ko)}
+.ax{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;margin-top:10px;align-items:end}.ax label{display:block}.ax button{font:inherit;padding:5px;border:1px solid var(--ln);border-radius:4px;background:var(--bg);color:var(--fg);cursor:pointer}.gv{display:grid;grid-template-columns:1fr 100px;gap:8px;align-items:center;margin:7px 0;color:var(--mu);font-size:12.5px;line-height:1.3}.gv input{text-align:right;font-variant-numeric:tabular-nums;color:var(--fg)}.bt{font:inherit;padding:5px;border:1px solid var(--ln);border-radius:4px;background:var(--bg);color:var(--fg);cursor:pointer;width:100%}#tot{font-size:15px;font-weight:650;margin-bottom:6px}small{color:var(--mu)}
+
+.t5r{display:grid;grid-template-columns:auto 42px auto minmax(0,1fr) auto 42px;gap:4px;align-items:center;margin:4px 0}
+.t5r input{padding:4px 4px;text-align:right;-moz-appearance:textfield;appearance:textfield}.t5r input::-webkit-outer-spin-button,.t5r input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.t5r>label{font-size:12px;line-height:1.15}
+.t5r .op{color:var(--fg);font-weight:700;font-size:15px}
+.t5r .cl{font-size:11px;line-height:1.1;color:var(--mu);text-align:center}
+.pcl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;line-height:1.45;margin-top:8px;padding-top:6px;border-top:1px solid var(--ln)}
+.pci{position:relative;display:inline-flex;align-items:center}
+.pci b{font-size:12px;font-weight:400;color:var(--mu)}
+.pcs{display:inline-flex;align-items:center;gap:3px;border:0;background:none;padding:0 2px;margin-right:3px;cursor:pointer;color:var(--mu);font:inherit;border-radius:4px}
+.pcs:hover,.pcs:focus-visible{background:var(--gr);outline:2px solid var(--ac);outline-offset:1px}
+.pcs i{display:block;width:18px;height:3px}
+.pcs::after{content:"\25BE";font-size:10px;line-height:1}
+.pcp{position:absolute;left:0;bottom:calc(100% + 6px);z-index:30;background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:8px;box-shadow:0 4px 16px rgba(0,0,0,.25);width:max-content;max-width:90vw}
+.pcg{display:grid;grid-template-columns:repeat(7,24px);gap:5px}
+.pcc{width:24px;height:24px;border-radius:4px;border:1px solid var(--ln);padding:0;cursor:pointer}
+.pcc.sel{outline:2px solid var(--fg);outline-offset:1px}
+.pcc:hover,.pcc:focus-visible{transform:scale(1.12);outline:2px solid var(--ac)}
+.pcu{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;color:var(--mu)}
+.pcu input{width:38px;height:24px;padding:0;border:1px solid var(--ln);background:none;cursor:pointer}
+#sa .sw{font-weight:400}#sa .sw label{cursor:pointer}
+.tl{display:flex;align-items:center;gap:6px;margin:2px 0 4px 22px}.tl input{width:72px;text-align:right}.tl label{white-space:nowrap}
+</style></head><body>
+<header><h1>Simulatore coordinamento protezione LSI motore – v12.1</h1><p>Curve in scala log-log: relè LSI contro avviamento e limite termico del motore. Modello didattico, non sostituisce le curve certificate del costruttore - Realizzato da Gori Nicola, Calude e Copilot (2026.12.20).</p></header>
+<main>
+<div>
+<section id="sm"><h2>Motore trifase</h2>
+<div class="row"><label title="0% = solo corrente magnetizzante, 100% = corrente nominale">Carico motore [%]</label><input id="ld" type="number" step="5" min="0" max="100" value="90"></div>
+<div class="row"><label>Motore normalizzato</label><select id="db"></select></div>
+<div class="row"><label>Numero poli</label><select id="pol"><option value="2">2 poli</option><option value="4" selected>4 poli</option><option value="6">6 poli</option><option value="8">8 poli</option></select></div>
+<div class="row"><label>Potenza [kW]</label><input id="P" type="number" value="110"></div>
+<div class="row"><label>Tensione [V]</label><input id="V" type="number" value="400"></div>
+<div class="row"><label>Corrente nominale In [A]</label><input id="inm" type="number" step=".1"></div>
+<div class="row"><label>Rendimento η</label><input id="eta" type="number" step=".001" value=".945"></div>
+<div class="row"><label>cos φ</label><input id="cos" type="number" step=".01" value=".88"></div>
+<div class="row"><label>Ispunto / In (spunto)</label><input id="ia" type="number" step=".1" value="7"></div>
+<div class="row"><label>Tempo avviamento [s]</label><input id="ts" type="number" step=".1" value="5.4"></div>
+<div class="row"><label>Picco inserzione [×Ia]</label><input id="kp" type="number" step=".1" value="1.8"></div>
+<div class="row"><label>Rotore bloccato a freddo [s]</label><input id="tlr" type="number" step=".1" value="16.2"></div>
+<div class="row"><label title="Valore tipico del database motori: sostituiscilo con il dato del costruttore">Corrente continua ammessa [×In]</label><input id="ic" type="number" step=".01" value="1.15"></div>
+<small id="mi"></small></section>
+
+<section id="sa"><h2>Funzionamento del motore</h2>
+<div class="sw"><input type="checkbox" id="anN" checked><label for="anN">Motore in funzione normalmente</label></div>
+<div class="sw"><input type="checkbox" id="anF"><label for="anF" title="Motore fermo alimentato su 2 fasi: non avvia e assorbe circa 0,866 × Iavv">Motore alimentato senza 1 fase</label></div>
+<div class="sw"><input type="checkbox" id="anG"><label for="anG" title="Motore in regime al carico impostato che perde una fase: le due fasi rimaste assorbono circa √3 × la corrente di regime">Motore già in marcia a cui manca una fase</label></div>
+<div class="tl"><label for="anT">a t =</label><input id="anT" type="number" step="5" min="0" max="5000" value="80" title="Istante, dall'avviamento, in cui viene a mancare la fase" aria-label="Istante in cui manca la fase [s]"><label for="anT">s</label></div>
+<div class="sw"><input type="checkbox" id="anC"><label for="anC">Motore con avvolgimenti in corto circuito</label></div>
+<div class="row"><label>Corrente di corto circuito [A]</label><input id="anI" type="number" step="500" min="1000" value="8000"></div>
+<div class="sw"><input type="checkbox" id="anR"><label for="anR">Motore con rotore bloccato</label></div>
+<div class="sw"><input type="checkbox" id="anO"><label for="anO">Motore in sovraccarico del</label><input id="anP" type="number" step="5" min="1" max="100" value="20" style="width:70px"><label for="anP">%</label></div>
+<small>Ogni anomalia è una verticale alla sua corrente: il punto sulla curva del relè indica il tempo di intervento. Senza 1 fase: motore fermo che non riesce ad avviarsi, corrente ≈ √3/2 × Iavv (modello semplificato). In marcia senza 1 fase: corrente ≈ √3 × corrente di regime al carico impostato (valore minimo: con scorrimento maggiore la corrente reale cresce ulteriormente). Il tempo t è misurato dall'avviamento: il motore segue la curva normale fino a t, poi la corrente passa al nuovo valore; il tempo di scatto è contato dalla perdita della fase (relè senza memoria termica precedente; limite termico del motore a freddo). Per t minore della fine avviamento il modello usa la fine avviamento.</small></section>
+<div style="grid-area:r;display:flex;flex-direction:column;gap:14px;min-width:0"><section id="sr"><h2>Relè di protezione LSI</h2>
+<div class="row"><label>Configurazione</label><select id="pre"><option value="11">LSI completo</option><option value="01">LI (senza S)</option><option value="10">LS (senza I)</option><option value="00">Solo L</option></select></div>
+<div class="row"><label>In relè [A]</label><select id="inr"><option>100</option><option>160</option><option>200</option><option selected>320</option><option>400</option><option>630</option></select></div>
+<div class="sw"><input type="checkbox" id="en1" checked><label for="en1" style="color:inherit">L – sovraccarico</label></div>
+<div class="row"><label>I1 [×In relè]</label><input id="i1" type="number" step=".01" value=".63"></div>
+<div class="row"><label>I1 relè [A]</label><input id="i1a" readonly></div>
+<div class="row"><label>Coefficiente k (multiplo di I1)</label><input id="kl" type="number" step=".5" min="1.1" value="3"></div>
+<div class="row"><label>t1 a k×I1 [s]</label><input id="t1" type="number" step="1" value="24"></div>
+<div class="sw"><input type="checkbox" id="en2" checked><label for="en2" style="color:inherit">S – corto ritardato</label></div>
+<div class="row"><label>I2 [×In relè]</label><input id="i2" type="number" step=".1" value="8"></div>
+<div class="row"><label>I2 relè [A]</label><input id="i2a" readonly></div>
+<div class="row"><label>Curva S</label><select id="smode"><option value="1" selected>I²t costante</option><option value="0">Tempo costante</option></select></div>
+<div class="row"><label title="Con I²t costante t2 è il tempo a 8×In relè">t2 [s] (a 8×In se I²t)</label><input id="t2" type="number" step=".05" value=".2"></div>
+<div class="sw"><input type="checkbox" id="en3" checked><label for="en3" style="color:inherit">I – istantaneo</label></div>
+<div class="row"><label>I3 [×In relè]</label><input id="i3" type="number" step=".5" value="12"></div>
+<div class="row"><label>I3 relè [A]</label><input id="i3a" readonly></div>
+<div class="row"><label>t3 [s]</label><input id="ti" type="number" step=".01" value="0"></div>
+<div class="sw">Tolleranze del relè</div>
+<div class="row"><label>Corrente ± [%]</label><input id="tolI" type="number" value="4"></div>
+<div class="row"><label>Tempo ± [%]</label><input id="tolT" type="number" value="20"></div></section>
+<section id="sg"><h2>Grandezze calcolate</h2>
+<div class="gv"><label for="g1">Corrente a regime (in base al carico)</label><input id="g1" readonly></div>
+<div class="gv"><label for="g2">Corrente di Spunto Simmetrica (Isp)</label><input id="g2" readonly></div>
+<div class="gv"><label for="g3">Picco Asimmetrico Inserzione (Ipeak)</label><input id="g3" readonly></div>
+<div class="gv"><label for="g4">Istante Ginocchio Curva (tg = 0.8·Tavv)</label><input id="g4" readonly></div>
+<div class="gv"><label for="g5">Energia Specifica Avviamento (∫I²dt)</label><input id="g5" readonly></div></section>
+</div>
+</div>
+<div>
+<div class="top"><section class="plot"><canvas id="c" height="430"></canvas>
+<div class="lg"><span><i id="lgNom" style="border-top:0;height:3px"></i>Relè nominale</span><span><i style="border-color:#e57373;border-top-style:dashed"></i>Tolleranza relè</span><span><i style="border-color:var(--fg);border-top-style:dashed"></i>Limite termico (freddo)</span><span><i style="border-color:#0aa3d8"></i>Corrente motore (avviamento e regime)</span></div>
+<div class="pcl" id="pcl" role="group" aria-label="Colori delle curve di protezione">
+<span class="pci" data-k="L"><button type="button" class="pcs" aria-haspopup="dialog" aria-expanded="false" title="Scegli il colore della curva L"><i></i></button><b>L - Sovraccarico</b></span>
+<span class="pci" data-k="S"><button type="button" class="pcs" aria-haspopup="dialog" aria-expanded="false" title="Scegli il colore della curva S"><i></i></button><b>S - Corto ritardato</b></span>
+<span class="pci" data-k="I"><button type="button" class="pcs" aria-haspopup="dialog" aria-expanded="false" title="Scegli il colore della curva I"><i></i></button><b>I - Istantaneo</b></span></div>
+<div class="ax"><label>X min [A]<input id="xmin" type="number" placeholder="auto"></label><label>X max [A]<input id="xmax" type="number" placeholder="auto"></label><label>Y min [s]<input id="ymin" type="number" placeholder="auto"></label><label>Y max [s]<input id="ymax" type="number" placeholder="auto"></label><button id="axr" type="button">Assi auto</button></div></section></div>
+<section id="sv"><h2>Verdetto automatico</h2><div id="tot"></div><div id="vd"></div><small>Il controllo sull'avviamento confronta ogni punto della curva con il bordo più veloce della tolleranza del relè. Il limite termico è confrontato con il bordo più lento.</small></section>
+</div></main>
+<script>
+const $=i=>document.getElementById(i),n=i=>parseFloat($(i).value);
+const kw=[11,15,18.5,22,30,37,45,55,75,90,110,132,160,200,250,315,355,400,450,500,560,600];
+const ef=[.898,.906,.912,.916,.923,.927,.931,.935,.94,.942,.945,.947,.949,.951,.951,.951,.951,.951,.951,.951,.951,.951];
+const cf=[.84,.84,.85,.86,.86,.86,.87,.87,.87,.88,.88,.88,.88,.88,.89,.89,.89,.89,.89,.89,.9,.9];
+$('db').innerHTML='<option value="m">Inserimento manuale</option>'+kw.map((p,i)=>`<option value="${i}">${p} kW – IE2, 400 V</option>`).join('');
+$('db').value='10';
+const de={2:-.002,4:0,6:-.004,8:-.01},dc={2:.02,4:0,6:-.03,8:-.07},iaP={2:7.5,4:7,6:6.3,8:5.8},tf={2:.8,4:1,6:1.3,8:1.7};
+function loadDb(){const i=$('db').value;if(i==='m')return;inOv=false;const p=kw[i],q=$('pol').value,ts=(1.5+9*Math.sqrt(p/600))*tf[q];
+$('P').value=p;$('V').value=400;$('eta').value=(ef[i]+de[q]).toFixed(3);$('cos').value=Math.min(.93,cf[i]+dc[q]).toFixed(2);$('ia').value=iaP[q];$('ts').value=ts.toFixed(1);$('kp').value=1.8;$('tlr').value=Math.max(12,3*ts).toFixed(1);$('ic').value=p<=22?1.2:p<=160?1.15:1.1}
+$('db').onchange=()=>{loadDb();calc()};
+$('pol').addEventListener('change',()=>{loadDb();calc()});
+['P','V','eta','cos','ia','ts','kp','tlr','ic'].forEach(i=>$(i).addEventListener('input',()=>{$('db').value='m'}));
+let inOv=false;['P','V','eta','cos'].forEach(i=>$(i).addEventListener('input',()=>{inOv=false}));$('inm').addEventListener('input',()=>{inOv=true;$('db').value='m';const I=n('inm');if(I>0){const e=n('P')*1000/(Math.sqrt(3)*n('V')*I*n('cos'));if(isFinite(e))$('eta').value=e.toFixed(3)}});
+$('pre').onchange=()=>{const v=$('pre').value;$('en2').checked=v[0]==='1';$('en3').checked=v[1]==='1';calc()};
+document.querySelectorAll('input,select').forEach(e=>{e.addEventListener('input',calc);e.addEventListener('change',calc)});
+const C=$('c'),g=C.getContext('2d');
+const PC={L:'#d32f2f',S:'#ffc107',I:'#2e9e55'};try{Object.assign(PC,JSON.parse(localStorage.getItem('lsiPC')||'{}'))}catch(e){}
+const NOM={segs:[],kind:null};
+let PL=null,SG=null;const O=document.createElement('canvas'),og=O.getContext('2d');O.style.cssText='position:absolute;pointer-events:none';C.parentElement.style.position='relative';C.parentElement.appendChild(O);
+const ft=t=>(t>=100?t.toFixed(0):t>=1?t.toFixed(2):t>=.01?t.toFixed(3):t.toPrecision(2)).replace('.',','),fi=v=>(v>=100?v.toFixed(0):v.toFixed(1)).replace('.',',');
+C.addEventListener('mouseleave',()=>{if(PL)og.clearRect(0,0,O.width,O.height)});
+C.addEventListener('mousemove',e=>{if(!PL)return;const P=PL,r=C.getBoundingClientRect(),mx=(e.clientX-r.left)*(P.w/r.width),my=(e.clientY-r.top)*(P.H/r.height);
+og.setTransform(P.d,0,0,P.d,0,0);og.clearRect(0,0,P.w,P.H);if(mx<P.L0||mx>P.R0||my<P.T0||my>P.B0)return;
+const cs=getComputedStyle(document.documentElement),pn=cs.getPropertyValue('--pn').trim(),ln=cs.getPropertyValue('--ln').trim(),I=P.x0*Math.pow(P.x1/P.x0,(mx-P.L0)/(P.R0-P.L0));
+let bn=1e9,bp=null;NOM.segs.forEach(s=>{const dx=s[2]-s[0],dy=s[3]-s[1],l2=dx*dx+dy*dy,u=l2?Math.max(0,Math.min(1,((mx-s[0])*dx+(my-s[1])*dy)/l2)):0,px=s[0]+u*dx,py=s[1]+u*dy,dd=Math.hypot(mx-px,my-py);if(dd<bn){bn=dd;bp={x:px,y:py,k:s[4]}}});
+const nr=bn<=10?bp:null,nk=nr?nr.k:(NOM.kind?NOM.kind(I):'L');
+const rows=nr?[[null,'Curva relè "'+nr.k+'"',1],[null,'Corrente = '+fi(I)+' A',1]]:[[null,'Corrente = '+fi(I)+' A',1]],dots=[];
+[['Relè nominale',P.trip(I,0),PC[nk]],['Limite termico',P.lim(I),P.fg]].forEach(c=>{if(isFinite(c[1])){rows.push([c[2],c[0]+': '+ft(c[1])+' s']);dots.push([c[2],c[1]])}});
+let nm=0;for(let k=0;k<P.st.length-1&&nm<3;k++){const a=P.st[k],b=P.st[k+1];if(a[0]!==b[0]&&(a[0]-I)*(b[0]-I)<0){const f=(Math.log(I)-Math.log(a[0]))/(Math.log(b[0])-Math.log(a[0])),t=Math.exp(Math.log(a[1])+f*(Math.log(b[1])-Math.log(a[1])));rows.push(['#0aa3d8','Motore: '+ft(t)+' s']);dots.push(['#0aa3d8',t]);nm++}}
+og.strokeStyle=P.fg;og.globalAlpha=.45;og.lineWidth=1;og.setLineDash([4,3]);og.beginPath();og.moveTo(mx,P.T0);og.lineTo(mx,P.B0);og.stroke();og.setLineDash([]);og.globalAlpha=1;
+if(nr){og.strokeStyle=PC[nr.k];og.lineWidth=2;og.beginPath();og.arc(nr.x,nr.y,7,0,7);og.stroke()}
+dots.forEach(q=>{const y=P.Y(Math.max(q[1],P.y0));if(y>=P.T0&&y<=P.B0){og.fillStyle=q[0];og.strokeStyle=pn;og.lineWidth=1.5;og.beginPath();og.arc(mx,y,4,0,7);og.fill();og.stroke()}});
+og.font='12px system-ui';const bw=Math.max(...rows.map(q=>og.measureText(q[1]).width))+30,bh=rows.length*17+8;let bx=mx+14,by=my+14;if(bx+bw>P.R0)bx=mx-14-bw;if(by+bh>P.B0)by=my-14-bh;bx=Math.max(bx,P.L0+2);by=Math.max(by,P.T0+2);
+og.fillStyle=pn;og.strokeStyle=ln;og.lineWidth=1;og.fillRect(bx,by,bw,bh);og.strokeRect(bx,by,bw,bh);og.textAlign='left';
+rows.forEach((q,k)=>{const y=by+16+k*17;if(q[0]){og.fillStyle=q[0];og.fillRect(bx+7,y-8,9,9)}og.fillStyle=P.fg;og.font=(q[2]?'bold 12px':'12px')+' system-ui';og.fillText(q[1],bx+(q[0]?21:8),y)})});
+function calc(){
+const P=n('P'),V=n('V'),Ic=P*1000/(Math.sqrt(3)*V*n('eta')*n('cos')),Inm=inOv&&n('inm')>0?n('inm'):Ic,Ia=n('ia')*Inm,ts=n('ts'),kp=n('kp'),tlr=n('tlr'),te=1000;
+const sq=$('smode').value==='1',InR=n('inr'),I1=n('i1')*InR,t1=n('t1'),kl=Math.max(n('kl')||3,1.05),e1=$('en1').checked,e2=$('en2').checked,e3=$('en3').checked,I2=n('i2')*InR,t2=n('t2'),I3=n('i3')*InR,ti=n('ti');
+if(!inOv&&isFinite(Ic))$('inm').value=Ic.toFixed(1);const lq=isNaN(n('ld'))?1:Math.min(Math.max(n('ld'),0),100)/100,cc=Math.min(n('cos')||.88,.999),Ir=Inm*Math.sqrt(1-cc*cc+lq*lq*cc*cc);const tI=n('tolI')/100,tT=n('tolT')/100;
+if(!(Inm>0&&Ia>0&&ts>0&&InR>0&&I1>0&&t1>0))return;
+const trip=(I,s)=>{const a=1+s*tI,b=1+s*tT;let m=Infinity;const L=I1*a;if(e1&&I>L)m=t1*b*Math.pow(kl*L/I,2);
+if(e2&&I>=I2*a)m=Math.min(m,sq?t2*b*Math.pow(8*InR*a/I,2):t2*b);if(e3&&I>=I3*a)m=Math.min(m,ti*b);return m};
+const Ith=Math.min(Math.max(n('ic')||1.1,1.01)*Inm,Ia*.98),tau=tlr/Math.log(Ia*Ia/(Ia*Ia-Ith*Ith)),lim=I=>I<=Ith?Infinity:tau*Math.log(I*I/(I*I-Ith*Ith));
+const tp=0.005,IstR=(t,IR)=>{const u=Math.max(t,tp),x=Math.min(u/ts,1),f=Math.pow(1-x*x,2),b=Ia*(1+(kp-1)*Math.exp(-(u-tp)/0.04));return Math.max(IR,IR+(b-IR)*f)},Ist=t=>IstR(t,Ir),
+mk=(Pk,fc,Iend)=>{const a=[];for(let k=0;k<=40;k++){const Iq=Pk*Math.pow(10,-3*(1-k/40));a.push([Iq,tp*Math.pow(Iq/Pk,0.3)])}for(let k=1;k<=120;k++){const t=tp*Math.pow(ts/tp,k/120);a.push([fc(t),t])}a.push([Iend,ts*1.02]);for(let k=0;k<=30;k++)a.push([Iend,ts*1.05*Math.pow(te/(ts*1.05),k/30)]);return a},st=mk(Ia*kp,Ist,Ir);
+const AN=[],Icc=Math.max(n('anI')||8000,1),pcv=Math.max(n('anP')||0,0),Iov=Inm*(1+pcv/100);
+const If1=Ia*Math.sqrt(3)/2;
+if($('anF').checked)AN.push(['Motore senza 1 fase',If1,mk(If1*kp,t=>If1*(1+(kp-1)*Math.exp(-(t-tp)/.04)),If1),true]);
+const IfG=Ir*Math.sqrt(3);
+if($('anG').checked){const v=n('anT'),t0=Math.min(Math.max(isNaN(v)?80:v,ts*1.02),5000),pts=st.filter(q=>q[1]<t0);pts.push([Ir,t0],[IfG,t0]);AN.push(['Motore in marcia senza 1 fase',IfG,pts,false,t0])}
+if($('anC').checked)AN.push(['Corto circuito',Icc,mk(Icc,()=>Icc,Icc)]);
+if($('anR').checked)AN.push(['Rotore bloccato',Ia,mk(Ia*kp,t=>Ia*(1+(kp-1)*Math.exp(-(t-tp)/.04)),Ia),true]);
+if($('anO').checked)AN.push(['Sovraccarico '+Math.round(pcv)+'%',Iov,mk(Ia*kp,t=>IstR(t,Iov),Iov)]);
+const CV=[];if($('anN').checked)CV.push([st,Ir]);AN.forEach(a=>CV.push([a[2],a[1]]));
+
+const Ipk=Ia*kp;
+$('mi').textContent=`${$('pol').value} poli, ${6000/$('pol').value} giri/min sincroni · In motore ≈ ${Inm.toFixed(0)} A · Ia ≈ ${Ia.toFixed(0)} A · Ipicco ≈ ${Ipk.toFixed(0)} A`;
+const fm=(v,d)=>v.toFixed(d).replace('.',',');let E=0;for(let k=0;k<4000;k++){const I=Ist((k+.5)*ts/4000);E+=I*I*ts/4000}
+$('g1').value=fm(Ir,1)+' A';$('i1a').value=fm(I1,1)+' A';$('i2a').value=fm(I2,1)+' A';$('i3a').value=fm(I3,1)+' A';$('g2').value=fm(Ia,0)+' A';$('g3').value=fm(Ipk,0)+' A';$('g4').value=fm(.8*ts,2)+' s';$('g5').value=fm(E/1e6,2)+' MA²s';
+// grafico
+const w=C.parentElement.clientWidth-28,H=430,d=window.devicePixelRatio||1;C.width=w*d;C.height=H*d;C.style.height=H+'px';g.setTransform(d,0,0,d,0,0);
+const cs=getComputedStyle(document.documentElement),fg=cs.getPropertyValue('--fg').trim(),gr=cs.getPropertyValue('--gr').trim(),mu=cs.getPropertyValue('--mu').trim();
+let x0=Math.pow(10,Math.floor(Math.log10(Inm*.3))),x1=Math.pow(10,Math.ceil(Math.log10(Math.max(e3?I3*1.2:0,Ipk*1.5,I2*1.2,Ia*2,$('anC').checked?(n('anI')||0)*1.2:0)))),y0=.001,y1=10000;
+const ov=id=>{const v=parseFloat($(id).value);return v>0?v:null};const ax=ov('xmin'),bx=ov('xmax'),ay=ov('ymin'),by=ov('ymax');if(ax)x0=ax;if(bx)x1=bx;if(ay)y0=ay;if(by)y1=by;if(x1<=x0)x1=x0*10;if(y1<=y0)y1=y0*10;
+const L0=58,R0=w-12,T0=12,B0=H-42,X=x=>L0+(Math.log10(x)-Math.log10(x0))/(Math.log10(x1)-Math.log10(x0))*(R0-L0),Y=y=>B0-(Math.log10(y)-Math.log10(y0))/(Math.log10(y1)-Math.log10(y0))*(B0-T0);
+g.clearRect(0,0,w,H);g.font='11px system-ui';g.textAlign='center';
+for(let x=Math.pow(10,Math.floor(Math.log10(x0)+1e-9));x<=x1*1.01;x*=10)for(let m=1;m<10;m++){const xx=x*m;if(xx>x1)break;if(xx<x0*.999)continue;g.strokeStyle=gr;g.lineWidth=m===1?1.2:.5;g.beginPath();g.moveTo(X(xx),T0);g.lineTo(X(xx),B0);g.stroke();if(m===1||(x1/x0<30&&(m===2||m===5))){g.fillStyle=mu;g.fillText(xx>=1000?xx/1000+'k':xx,X(xx),B0+14)}}
+g.textAlign='right';for(let y=Math.pow(10,Math.floor(Math.log10(y0)+1e-9));y<=y1*1.01;y*=10)for(let m=1;m<10;m++){const yy=y*m;if(yy>y1)break;if(yy<y0*.999)continue;g.strokeStyle=gr;g.lineWidth=m===1?1.2:.5;g.beginPath();g.moveTo(L0,Y(yy));g.lineTo(R0,Y(yy));g.stroke();if(m===1||(y1/y0<30&&(m===2||m===5))){g.fillStyle=mu;g.fillText(+yy.toPrecision(3),L0-6,Y(yy)+4)}}
+g.strokeStyle=fg;g.lineWidth=1;g.strokeRect(L0,T0,R0-L0,B0-T0);g.fillStyle=mu;g.textAlign='center';g.fillText('Corrente [A]',(L0+R0)/2,H-6);g.save();g.translate(12,(T0+B0)/2);g.rotate(-Math.PI/2);g.fillText('Tempo [s]',0,0);g.restore();
+g.save();g.beginPath();g.rect(L0,T0,R0-L0,B0-T0);g.clip();
+const draw=(f,col,wd,dash)=>{g.strokeStyle=col;g.lineWidth=wd;g.setLineDash(dash||[]);g.beginPath();let on=false,N=500;for(let k=0;k<=N;k++){const I=x0*Math.pow(x1/x0,k/N),t=f(I);if(!isFinite(t)||t>y1*2){on=false;continue}const px=X(I),py=Y(Math.max(t,y0));if(on)g.lineTo(px,py);else{g.moveTo(px,py);on=true}}g.stroke();g.setLineDash([])};
+g.save();g.strokeStyle=fg;g.lineWidth=2;g.setLineDash([9,5]);g.beginPath();g.moveTo(X(Ith),T0);for(let k=0;k<=600;k++){const I=Ith*(1+(x1/Ith-1)*Math.pow(k/600,4)+1e-6),t=lim(I);if(!isFinite(t))continue;g.lineTo(X(I),Y(Math.max(t,y0)))}g.stroke();g.restore();const vl=(s,col,wd,dash)=>{const a=1+s*tI;[[e1,I1],[e2,I2],[e3,I3]].forEach(q=>{if(!q[0])return;const Th=q[1]*a,l=trip(Th*.9999,s),t=trip(Th*1.0001,s);if(isFinite(l)||!isFinite(t))return;g.save();g.strokeStyle=col;g.lineWidth=wd;g.setLineDash(dash||[]);g.beginPath();g.moveTo(X(Th),T0);g.lineTo(X(Th),Y(Math.max(t,y0)));for(let k=0;k<=60;k++){const Ix=Th*(1+1e-4*Math.pow(2000,k/60)),tx=trip(Ix,s);if(!isFinite(tx))break;g.lineTo(X(Ix),Y(Math.max(tx,y0)))}g.stroke();g.restore()})};
+draw(I=>trip(I,-1),'#e57373',1.3,[4,3]);vl(-1,'#e57373',1.3,[4,3]);draw(I=>trip(I,1),'#e57373',1.3,[4,3]);vl(1,'#e57373',1.3,[4,3]);(()=>{
+const kind=I=>{const mL=e1&&I>I1?t1*Math.pow(kl*I1/I,2):Infinity,mS=e2&&I>=I2?(sq?t2*Math.pow(8*InR/I,2):t2):Infinity,mI=e3&&I>=I3?ti:Infinity;return mI<=Math.min(mL,mS)&&isFinite(mI)?'I':mS<=mL?'S':'L'};
+const Is=[];for(let k=0;k<=900;k++)Is.push(x0*Math.pow(x1/x0,k/900));
+[[e1,I1],[e2,I2],[e3,I3]].forEach(q=>{if(q[0]&&q[1]>x0&&q[1]<x1)Is.push(q[1]*(1-1e-9),q[1]*(1+1e-9))});
+Is.sort((a,b)=>a-b);
+const segs=[];let prev=null,wasInf=false;
+Is.forEach(I=>{const t=trip(I,0);if(!isFinite(t)){prev=null;wasInf=true;return}
+const p={x:X(I),y:Y(Math.max(Math.min(t,y1*2),y0)),k:kind(I)};
+if(!prev&&wasInf)prev={x:p.x,y:T0-5};
+if(prev)segs.push([prev.x,prev.y,p.x,p.y,p.k]);prev=p;wasInf=false});
+g.save();g.lineWidth=2.4;g.lineJoin='round';g.lineCap='round';g.setLineDash([]);
+let open=false,ck=null;
+segs.forEach((s,i)=>{const cont=i>0&&segs[i-1][2]===s[0]&&segs[i-1][3]===s[1];
+if(!cont||s[4]!==ck){if(open)g.stroke();g.strokeStyle=PC[s[4]];g.beginPath();g.moveTo(s[0],s[1]);ck=s[4];open=true}
+g.lineTo(s[2],s[3])});
+if(open)g.stroke();g.restore();
+NOM.segs=segs;NOM.kind=kind})();
+CV.forEach(c=>{g.strokeStyle='#0aa3d8';g.lineWidth=2.6;g.beginPath();c[0].forEach((p,k)=>k?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.lineTo(X(c[1]),T0);g.stroke()});
+g.restore();
+const tx=(t,x,y,al)=>{const w=g.measureText(t).width;let px=al==='center'?x-w/2:al==='right'?x-w:x;px=Math.max(L0+3,Math.min(R0-w-3,px));g.textAlign='left';g.fillText(t,px,y)};
+g.save();g.beginPath();g.rect(L0,T0,R0-L0,B0-T0);g.clip();
+const hit=(pts,suA)=>{const sf=t=>suA||t<=ts*1.001;for(let k=0;k<pts.length;k++){const p=pts[k],tq=trip(p[0],0,sf(p[1]));if(p[1]>=tq&&isFinite(tq)){if(k===0)return p;const a=pts[k-1],lg=(u,i)=>Math.exp(Math.log(a[i])+u*(Math.log(p[i])-Math.log(a[i])));let lo=0,hi=1;for(let j=0;j<40;j++){const u=(lo+hi)/2;if(lg(u,1)>=trip(lg(u,0),0,sf(lg(u,1))))hi=u;else lo=u}return[lg(hi,0),lg(hi,1)]}}return null};
+if($('anN').checked){g.font='bold 11px system-ui';g.fillStyle='#0a7aa3';tx('Funzionamento normale',X(Ir)+6,T0+27,'left')}
+AN.forEach((a,i)=>{const tq0=a[4]!=null?trip(a[1],0,false):0,h=a[4]!=null?(isFinite(tq0)?[a[1],a[4]+tq0]:null):hit(a[2],a[3]);g.font='bold 11px system-ui';
+if(h){g.fillStyle='#0aa3d8';g.strokeStyle=fg;g.lineWidth=1.2;g.beginPath();g.arc(X(h[0]),Y(Math.max(h[1],y0)),5,0,7);g.fill();g.stroke();g.fillStyle='#0a7aa3';tx('scatta a '+ft(h[1])+' s'+(a[4]!=null?' ('+String(+a[4].toFixed(2)).replace('.',',')+' + '+ft(tq0)+')':''),X(h[0])+9,Y(Math.max(h[1],y0))-9-i*13,'left')}
+g.fillStyle='#0a7aa3';tx(a[0],X(a[1])+6,T0+40+i*13,'left')});g.restore();
+SG={Ia,I1,tI,tT,ts,Ist,lim};PL={X,Y,x0,x1,y0,y1,L0,R0,T0,B0,w,H,d,trip,lim,st:(CV[0]||[st])[0],fg};O.width=C.width;O.height=C.height;O.style.width=w+'px';O.style.height=H+'px';O.style.left=C.offsetLeft+'px';O.style.top=C.offsetTop+'px';
+// verdetto
+const R=[],add=(l,t,x)=>R.push([l,t,x]);
+const lv=(r,ok,wa)=>r>=ok?0:r>=wa?1:2;
+if(Inm>InR)add(2,'Taglia relè','La corrente nominale del motore supera In del relè: scegli una taglia maggiore.');
+const q=I1/Inm;if(!e1)add(2,'Soglia L','L disattivata (solo a scopo didattico): nessuna protezione contro i sovraccarichi.');else add(q<1?2:q<1.05||q>1.25?1:0,'Soglia L',`I1 = ${I1.toFixed(0)} A = ${q.toFixed(2)}×In motore. `+(q<1?'Sotto la corrente nominale: scatti in servizio normale.':q<1.05?'Margine minimo sulle sovracorrenti normali.':q>1.25?'Alta: protegge poco contro i sovraccarichi lenti.':'Valore coerente (≈1,05–1,25×In).'));
+let mr=Infinity,at=null;st.forEach(p=>{if(p[1]>=.03&&p[1]<=ts*1.001){const r=trip(p[0],-1)/p[1];if(r<mr){mr=r;at=p}}});
+add(lv(mr,1.3,1),'Avviamento vs relè',isFinite(mr)?`Margine minimo ${mr.toFixed(2)}× (a ${at[1].toFixed(2)} s, ${at[0].toFixed(0)} A) rispetto al bordo più veloce. `+(mr<1?'Il relè può scattare durante l’avviamento.':mr<1.3?'Margine ridotto: sensibile a tensione e carico.':'Margine adeguato.'):'Il relè non interviene mai durante l’avviamento.');
+if(e1){const Ls=I1*(1+tI);add(Ls<=Ith?0:1,'L vs limite continuo',`Bordo lento della soglia L ${Ls.toFixed(0)} A contro corrente continua ammessa ${Ith.toFixed(0)} A. `+(Ls<=Ith?'Anche con tolleranza sfavorevole il relè interviene prima che il motore sia a rischio.':'Con tolleranza sfavorevole, tra le due correnti un sovraccarico lento non farebbe scattare il relè.'))}
+{const fn=trip(Ir,0),ff=trip(Ir,-1);add(isFinite(fn)?2:isFinite(ff)?1:0,'Regime',isFinite(ff)?`A regime (${Ir.toFixed(0)} A, carico ${Math.round(lq*100)}%) il bordo più veloce del relè interviene dopo ${ff.toFixed(0)} s e la curva nominale `+(isFinite(fn)?`dopo ${fn.toFixed(0)} s`:'mai')+`. `+(isFinite(fn)?'Scatto in servizio normale.':'Solo con tolleranza sfavorevole il relè può scattare in servizio.'):'A regime il relè non interviene.')}
+if(e3){const m=I3*(1-tI)/Ipk;add(lv(m,1.15,1),'Picco vs I',`Soglia I più bassa ${(I3*(1-tI)).toFixed(0)} A contro Ipicco ${Ipk.toFixed(0)} A: margine ${((m-1)*100).toFixed(0)}%. `+(m<1?'Scatto istantaneo all’inserzione.':m<1.15?'Servirebbe almeno +15%.':'Margine adeguato.'))}
+else add(S0(e2),'Picco di inserzione',e2?'I disattivato: il picco è gestito dalla ritardata S (vedi controllo avviamento).':'Nessuna protezione sul picco.');
+function S0(e){return e?0:1}
+let wr=Infinity,wi=0;for(let k=0;k<=60;k++){const I=1.2*Inm*Math.pow(1.1*Ia/(1.2*Inm),k/60),s=trip(I,1),r=!isFinite(lim(I))?Infinity:isFinite(s)?lim(I)/s:0;if(r<wr){wr=r;wi=I}}
+add(lv(wr,1.15,1),'Limite termico',`Margine minimo ${wr.toFixed(2)}× a ${wi.toFixed(0)} A tra bordo più lento del relè e limite a freddo. `+(wr<1?'Il relè può scattare troppo tardi: motore a rischio.':wr<1.15?'Margine ridotto.':'Il motore è protetto con margine.'));
+if(!e2&&!e3)add(2,'Corto circuito','S e I sono entrambe escluse: nessuna protezione contro i cortocircuiti.');
+else if(!e3)add(1,'Corto circuito',`Solo S: eliminazione del guasto dopo ${t2} s, valuta l’energia passante.`);
+else add(0,'Corto circuito',e2?'S e I attive.':'Solo I: nessun ritardo intenzionale, ma niente selettività temporizzata.');
+AN.forEach(a=>{const If=a[1],tn=trip(If,0,a[3]),tf2=trip(If,-1,a[3]),tsl=trip(If,1,a[3]),tl=lim(If);
+const fmt=v=>!isFinite(v)?'mai':v<.01?'< 10 ms':(v<10?v.toFixed(2):v.toFixed(0))+' s';let lvl,msg;
+if(!isFinite(tl)){lvl=0;msg='sotto la corrente continua ammessa: nessun rischio termico'}
+else if(!isFinite(tsl)){lvl=2;msg='il relè non interviene: motore a rischio'}
+else{const q=tl/Math.max(tsl,1e-6);lvl=q>=1.15?0:q>=1?1:2;msg=`limite termico del motore ${fmt(tl)}: `+(lvl==0?'il relè interviene in tempo':lvl==1?'margine ridotto':'il relè interviene troppo tardi')}
+add(lvl,'Anomalia: '+a[0],`${If.toFixed(0)} A${a[4]!=null?' dalla perdita della fase (t = '+String(+a[4].toFixed(2)).replace('.',',')+' s)':''}, il relè interviene${a[4]!=null?' (contando dalla perdita)':''} tra ${fmt(tf2)} e ${fmt(tsl)} (nominale ${fmt(tn)}${a[4]!=null?', cioè a t = '+fmt(a[4]+tn):''}); ${msg}.`)});
+const mx=Math.max(...R.map(r=>r[0]));$('tot').innerHTML=['Configurazione coerente','Configurazione accettabile con riserve','Configurazione non coerente'][mx];$('tot').style.color=['var(--ok)','var(--wa)','var(--ko)'][mx];
+$('vd').innerHTML=R.map(r=>`<div class="v"><span class="b b${r[0]}">${['OK','ATTENZIONE','NO'][r[0]]}</span><span><b>${r[1]}.</b> ${r[2]}</span></div>`).join('');
+}
+(()=>{const PAL=['#d32f2f','#e64a19','#f57c00','#ffc107','#cddc39','#2e9e55','#00897b','#0aa3d8','#1565c0','#5e35b1','#c2185b','#6d4c41','#455a64','#111111'],pcl=$('pcl');let pop=null;
+const paint=()=>{pcl.querySelectorAll('.pci').forEach(el=>{el.querySelector('i').style.background=PC[el.dataset.k]});$('lgNom').style.background='linear-gradient(90deg,'+PC.L+' 0 33.3%,'+PC.S+' 33.3% 66.6%,'+PC.I+' 66.6%)'};
+const closePop=()=>{if(pop){pop.remove();pop=null}pcl.querySelectorAll('.pcs').forEach(b=>b.setAttribute('aria-expanded','false'))};
+const setC=(k,c)=>{PC[k]=c;paint();try{localStorage.setItem('lsiPC',JSON.stringify(PC))}catch(e){}calc()};
+pcl.querySelectorAll('.pci').forEach(el=>{const k=el.dataset.k,b=el.querySelector('.pcs');
+b.addEventListener('click',ev=>{ev.stopPropagation();const was=pop&&pop.dataset.k===k;closePop();if(was)return;
+pop=document.createElement('div');pop.className='pcp';pop.dataset.k=k;pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Palette colori curva '+k);
+pop.innerHTML='<div class="pcg">'+PAL.map(c=>'<button type="button" class="pcc'+(c.toLowerCase()===String(PC[k]).toLowerCase()?' sel':'')+'" style="background:'+c+'" data-c="'+c+'" title="'+c+'" aria-label="Colore '+c+'"></button>').join('')+'</div><label class="pcu">Colore personalizzato<input type="color" value="'+PC[k]+'"></label>';
+el.appendChild(pop);b.setAttribute('aria-expanded','true');
+const pr=C.parentElement.getBoundingClientRect(),r=pop.getBoundingClientRect();if(r.right>pr.right){pop.style.left='auto';pop.style.right='0'}
+pop.addEventListener('click',e=>e.stopPropagation());
+pop.querySelectorAll('.pcc').forEach(x=>x.addEventListener('click',()=>{setC(k,x.dataset.c);closePop()}));
+pop.querySelector('input').addEventListener('input',e=>setC(k,e.target.value))})});
+document.addEventListener('click',closePop);document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});paint()})();
+$('axr').onclick=()=>{['xmin','xmax','ymin','ymax'].forEach(i=>$(i).value='');calc()};window.addEventListener('resize',calc);calc();
+</script></body></html>
